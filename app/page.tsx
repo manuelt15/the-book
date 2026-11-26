@@ -1,69 +1,219 @@
-import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { LanguageSwitch } from "@/components/language-switch";
+import { getLocale, dict } from "@/lib/i18n";
 
-export default function Home() {
+// Datos de la demo, ficticios. Los importes van en céntimos, como en la base de datos.
+const demo = {
+  potInCents: 18000,
+  potOutCents: 18000,
+  players: [
+    { name: "Ana", buyInCents: 2000, rebuys: 2, inCents: 6000, outCents: 9250 },
+    { name: "Bruno", buyInCents: 2000, rebuys: 1, inCents: 4000, outCents: 1800 },
+    { name: "Carla", buyInCents: 2000, rebuys: 1, inCents: 4000, outCents: 2950 },
+    { name: "Diego", buyInCents: 2000, rebuys: 0, inCents: 2000, outCents: 2000 },
+    { name: "Elena", buyInCents: 2000, rebuys: 0, inCents: 2000, outCents: 2000 },
+  ],
+  transfers: [
+    { from: "Bruno", to: "Ana", cents: 2200 },
+    { from: "Carla", to: "Ana", cents: 1050 },
+  ],
+};
+
+const euros = (cents: number) =>
+  (cents / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const signed = (cents: number) =>
+  `${cents > 0 ? "+" : cents < 0 ? "-" : ""}${euros(Math.abs(cents))}`;
+
+export default async function Home() {
+  const locale = await getLocale();
+  const t = dict(locale);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <nav className="sticky top-0 z-10 border-b border-hairline bg-canvas">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-8">
+          <span className="display-xs">
+            The Book <span className="text-mute">/ session ledger</span>
+          </span>
+          <div className="flex-1" />
+          <LanguageSwitch locale={locale} label={t.nav.language} />
+          <Button variant="outline" size="sm">
+            {t.nav.sessions}
+          </Button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      </nav>
+
+      <section className="px-8 py-16">
+        <div className="mx-auto max-w-[1200px]">
+          <p className="caption-mono">{t.home.eyebrow}</p>
+          <h1 className="display-md mt-4 mb-5 max-w-[18ch] md:display-lg">{t.home.title}</h1>
+          <p className="body-lg max-w-[52ch] text-body">{t.home.lead}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button>{t.home.primary}</Button>
+            <Button variant="outline">{t.home.secondary}</Button>
+          </div>
+        </div>
+      </section>
+
+      <hr className="border-hairline" />
+
+      <section className="px-8 py-16">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="mb-12 flex flex-wrap gap-x-12 gap-y-6">
+            {[
+              { value: String(demo.players.length), label: t.home.metrics.players },
+              { value: euros(demo.potInCents), label: t.home.metrics.potIn },
+              { value: euros(demo.potOutCents), label: t.home.metrics.potOut },
+              { value: String(demo.transfers.length), label: t.home.metrics.transfers },
+            ].map((metric) => (
+              <div key={metric.label}>
+                <span className="num block text-[32px] leading-9 tracking-[-0.6px]">
+                  {metric.value}
+                </span>
+                <span className="caption-mono-sm mt-1 block">{metric.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mb-6 flex items-baseline gap-4">
+            <h2 className="display-sm">{t.home.lastSession}</h2>
+            <span className="rounded-full border border-[var(--border-button)] px-3 py-1 font-mono text-[11px] uppercase tracking-[1.2px]">
+              {t.home.statusOpen}
+            </span>
+          </div>
+
+          <Card className="px-6 pb-2 pt-6">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-hairline hover:bg-transparent">
+                  <TableHead className="caption-mono-sm h-auto pb-3">{t.table.player}</TableHead>
+                  <TableHead className="caption-mono-sm h-auto pb-3 text-right">
+                    {t.table.buyIns}
+                  </TableHead>
+                  <TableHead className="caption-mono-sm h-auto pb-3 text-right">
+                    {t.table.rebuys}
+                  </TableHead>
+                  <TableHead className="caption-mono-sm h-auto pb-3 text-right">
+                    {t.table.in}
+                  </TableHead>
+                  <TableHead className="caption-mono-sm h-auto pb-3 text-right">
+                    {t.table.out}
+                  </TableHead>
+                  <TableHead className="caption-mono-sm h-auto pb-3 text-right">
+                    {t.table.net}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {demo.players.map((player) => {
+                  const net = player.outCents - player.inCents;
+                  return (
+                    <TableRow key={player.name} className="border-hairline hover:bg-white/[0.03]">
+                      <TableCell className="body-sm py-3">{player.name}</TableCell>
+                      <TableCell className="num py-3 text-right text-[14px]">
+                        {euros(player.buyInCents)}
+                      </TableCell>
+                      <TableCell className="num py-3 text-right text-[14px]">{player.rebuys}</TableCell>
+                      <TableCell className="num py-3 text-right text-[14px]">
+                        {euros(player.inCents)}
+                      </TableCell>
+                      <TableCell className="num py-3 text-right text-[14px]">
+                        {euros(player.outCents)}
+                      </TableCell>
+                      <TableCell
+                        className={`num py-3 text-right text-[14px] ${net < 0 ? "text-sunset" : "text-ink"}`}
+                      >
+                        {signed(net)}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </Card>
+        </div>
+      </section>
+
+      <hr className="border-hairline" />
+
+      <section className="px-8 py-16">
+        <div className="mx-auto grid max-w-[1200px] gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <Card className="p-6">
+            <p className="caption-mono mb-4">{t.home.settle}</p>
+            <Table>
+              <TableBody>
+                {demo.transfers.map((transfer) => (
+                  <TableRow key={transfer.from} className="border-hairline hover:bg-white/[0.03]">
+                    <TableCell className="body-sm py-3">
+                      {transfer.from} → {transfer.to}
+                    </TableCell>
+                    <TableCell className="num py-3 text-right text-[14px]">
+                      {euros(transfer.cents)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+                <TableRow className="border-0 hover:bg-transparent">
+                  <TableCell className="caption-mono-sm py-3">{t.home.settleNote}</TableCell>
+                  <TableCell className="num py-3 text-right text-[14px]">32,50</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </Card>
+
+          <Card className="p-6">
+            <p className="caption-mono mb-4">{t.home.close}</p>
+            <Label htmlFor="cashout" className="caption-mono-sm mb-2 block">
+              {t.home.cashOut}
+            </Label>
+            <Input
+              id="cashout"
+              defaultValue="91,00"
+              aria-invalid
+              aria-describedby="pot-error"
+              className="num h-10 rounded-lg border-[var(--sunset)] bg-canvas-soft px-4 text-[14px]"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <p id="pot-error" className="body-sm mt-2 text-sunset">
+              {t.errors.potUnbalanced}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button>{t.home.closeCta}</Button>
+              <Button variant="outline">{t.home.cancel}</Button>
+            </div>
+          </Card>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <hr className="border-hairline" />
+
+      <section className="px-8 py-16">
+        <div className="mx-auto max-w-[1200px]">
+          <Card className="px-6 py-12 text-center">
+            <p className="display-xs mb-2">{t.home.empty.title}</p>
+            <p className="body-sm mb-6 text-mute">{t.home.empty.line}</p>
+            <Button variant="outline">{t.home.empty.cta}</Button>
+          </Card>
+        </div>
+      </section>
+
+      <footer className="border-t border-hairline px-8 py-12">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-4">
+          <span className="body-sm text-mute">The Book · a session ledger for home games</span>
+          <div className="flex-1" />
+          <span className="caption-mono-sm">EN · ES</span>
+        </div>
+      </footer>
+    </>
   );
 }
