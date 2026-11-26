@@ -121,3 +121,13 @@ create policy "cashouts_owner" on public.cashouts
       where s.id = session_id and s.owner_id = (select auth.uid())
     )
   );
+
+-- Permisos explícitos para el rol autenticado. Hacen falta porque el proyecto se creó
+-- con «Grant API access to new tables automatically» desmarcado, así que nada está
+-- concedido por defecto. El RLS de arriba es lo que filtra las filas; el GRANT solo abre
+-- la puerta de la tabla. Sin GRANT, PostgREST responde «permission denied for table».
+grant select, insert, update, delete on public.sessions to authenticated;
+grant select, insert, update, delete on public.session_players to authenticated;
+grant select, insert, update, delete on public.buys to authenticated;
+grant select, insert, update, delete on public.cashouts to authenticated;
+
