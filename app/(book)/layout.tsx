@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FlashNoticeHost } from "@/components/flash-notice-host";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
@@ -31,6 +32,7 @@ export default async function BookLayout({ children }: { children: React.ReactNo
           </form>
         </div>
       </nav>
+      <FlashNoticeHost />
       {children}
     </>
   );

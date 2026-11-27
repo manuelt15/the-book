@@ -94,6 +94,22 @@ type Dict = {
     notFoundLine: string;
   };
   table: { player: string; buyIns: string; rebuys: string; in: string; out: string; net: string };
+  /** Avisos de éxito: una acción que sale bien también dice algo. */
+  notice: {
+    sessionCreated: string;
+    rebuyAdded: string;
+    sessionClosed: string;
+    sessionDeleted: string;
+  };
+  /** Textos del calendario propio, en el idioma de la pantalla. */
+  calendar: {
+    months: string[];
+    weekdays: string[];
+    prevMonth: string;
+    nextMonth: string;
+    choose: string;
+    chosen: string;
+  };
   errors: {
     potUnbalanced: string;
     potShort: string;
@@ -213,6 +229,33 @@ export const dictionaries: Record<Locale, Dict> = {
       notFoundLine: "It may have been deleted, or it belongs to another account.",
     },
     table: { player: "Player", buyIns: "Buy-ins", rebuys: "Rebuys", in: "In", out: "Out", net: "Net" },
+    notice: {
+      sessionCreated: "The session is open.",
+      rebuyAdded: "The rebuy is in the book.",
+      sessionClosed: "The session is closed. The balances are settled.",
+      sessionDeleted: "The session is gone.",
+    },
+    calendar: {
+      months: [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ],
+      weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+      prevMonth: "Previous month",
+      nextMonth: "Next month",
+      choose: "Choose a date",
+      chosen: "Date chosen",
+    },
     errors: {
       potUnbalanced: "The pot does not balance: 1.50 missing.",
       potShort: "The pot does not balance: {amount} missing.",
@@ -225,10 +268,12 @@ export const dictionaries: Record<Locale, Dict> = {
       tooManyPlayers: "Sixteen players is the limit for the exact settle.",
       nameRequired: "Every player needs a name.",
       nameDuplicated: "{player} appears twice.",
-      buyInInvalid: "The buy-in for {player} is not a whole amount in cents, above zero.",
-      rebuyInvalid: "A rebuy has to be a whole amount in cents, above zero.",
+      buyInInvalid:
+        "The buy-in for {player} is not valid. Write an amount above zero, with at most two decimals.",
+      rebuyInvalid: "The rebuy is not valid. Write an amount above zero, with at most two decimals.",
       cashOutMissing: "{player} has no cash-out yet.",
-      cashOutInvalid: "The cash-out for {player} is not a whole amount in cents.",
+      cashOutInvalid:
+        "The cash-out for {player} is not valid. Write an amount above zero, with at most two decimals.",
       sessionNotFound: "That session does not exist.",
       sessionClosed: "The session is closed. No more rebuys.",
       alreadyClosed: "That session is already closed.",
@@ -326,6 +371,33 @@ export const dictionaries: Record<Locale, Dict> = {
       notFoundLine: "Puede que se haya borrado o que sea de otra cuenta.",
     },
     table: { player: "Jugador", buyIns: "Buy-ins", rebuys: "Recompras", in: "Entra", out: "Sale", net: "Neto" },
+    notice: {
+      sessionCreated: "La sesión está abierta.",
+      rebuyAdded: "La recompra ya está en el libro.",
+      sessionClosed: "La sesión está cerrada. Los saldos están liquidados.",
+      sessionDeleted: "La sesión ya no está.",
+    },
+    calendar: {
+      months: [
+        "enero",
+        "febrero",
+        "marzo",
+        "abril",
+        "mayo",
+        "junio",
+        "julio",
+        "agosto",
+        "septiembre",
+        "octubre",
+        "noviembre",
+        "diciembre",
+      ],
+      weekdays: ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"],
+      prevMonth: "Mes anterior",
+      nextMonth: "Mes siguiente",
+      choose: "Elegir fecha",
+      chosen: "Fecha elegida",
+    },
     errors: {
       potUnbalanced: "La caja no cuadra: faltan 1,50.",
       potShort: "La caja no cuadra: faltan {amount}.",
@@ -338,10 +410,13 @@ export const dictionaries: Record<Locale, Dict> = {
       tooManyPlayers: "El cálculo exacto admite hasta dieciséis jugadores.",
       nameRequired: "Cada jugador necesita un nombre.",
       nameDuplicated: "{player} aparece dos veces.",
-      buyInInvalid: "El buy-in de {player} no es un importe en céntimos, mayor que cero.",
-      rebuyInvalid: "Una recompra tiene que ser un importe en céntimos, mayor que cero.",
+      buyInInvalid:
+        "El buy-in de {player} no es válido. Escribe un importe mayor que cero, con dos decimales como mucho.",
+      rebuyInvalid:
+        "La recompra no es válida. Escribe un importe mayor que cero, con dos decimales como mucho.",
       cashOutMissing: "A {player} le falta la caja.",
-      cashOutInvalid: "La caja de {player} no es un importe en céntimos.",
+      cashOutInvalid:
+        "La caja de {player} no es válida. Escribe un importe mayor que cero, con dos decimales como mucho.",
       sessionNotFound: "Esa sesión no existe.",
       sessionClosed: "La sesión está cerrada. No se admiten más recompras.",
       alreadyClosed: "Esa sesión ya está cerrada.",

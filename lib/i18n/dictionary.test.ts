@@ -39,4 +39,43 @@ describe("dictionary", () => {
     expect(dictionaries.es.errors.potUnbalanced).toContain("1,50");
     expect(dictionaries.en.errors.potUnbalanced).toContain("1.50");
   });
+
+  it("el texto del importe lo entiende un jugador, sin jerga de céntimos", () => {
+    for (const locale of LOCALES) {
+      for (const key of ["buyInInvalid", "rebuyInvalid", "cashOutInvalid"] as const) {
+        const text = dictionaries[locale].errors[key];
+        expect(text, `${locale} · ${key}`).not.toMatch(/cents/i);
+        expect(text, `${locale} · ${key}`).not.toMatch(/céntimos/i);
+        expect(text, `${locale} · ${key}`).toMatch(/two decimals|dos decimales/i);
+      }
+    }
+  });
+
+  it("el calendario tiene doce meses y siete días en los dos idiomas", () => {
+    for (const locale of LOCALES) {
+      expect(dictionaries[locale].calendar.months, locale).toHaveLength(12);
+      expect(dictionaries[locale].calendar.weekdays, locale).toHaveLength(7);
+      expect(dictionaries[locale].calendar.prevMonth.trim(), locale).not.toBe("");
+      expect(dictionaries[locale].calendar.nextMonth.trim(), locale).not.toBe("");
+    }
+  });
+
+  it("hay un aviso de éxito para cada acción", () => {
+    for (const locale of LOCALES) {
+      expect(dictionaries[locale].notice.sessionCreated.trim(), locale).not.toBe("");
+      expect(dictionaries[locale].notice.rebuyAdded.trim(), locale).not.toBe("");
+      expect(dictionaries[locale].notice.sessionClosed.trim(), locale).not.toBe("");
+      expect(dictionaries[locale].notice.sessionDeleted.trim(), locale).not.toBe("");
+    }
+  });
+
+  it("no aparece la palabra «cargando» en ningún texto de la app", () => {
+    for (const locale of LOCALES) {
+      for (const [path, value] of Object.entries(dictionaries[locale])) {
+        expect(String(JSON.stringify(value)), `${locale} · ${path}`).not.toMatch(
+          /cargando|loading/i,
+        );
+      }
+    }
+  });
 });

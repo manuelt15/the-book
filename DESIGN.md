@@ -103,6 +103,26 @@ Los importes, en Geist Mono con cifras tabulares y cero barrado, o las columnas 
 placeholder en mute. Etiqueta arriba en `caption-mono-sm`. Error: borde y mensaje en `--sunset`, con el
 texto exacto que devuelve el servidor.
 
+**Select propio.** Botón con `role="combobox"`, `aria-expanded` y `aria-controls`; la lista sale
+debajo con `role="listbox"` y cada opción con `role="option"` y `aria-selected`. El foco se queda
+en el botón y la opción activa se marca con `aria-activedescendant`. Teclado: flechas para
+moverse (la lista da la vuelta), Inicio y Fin para los extremos, Enter o espacio para elegir,
+Escape para cerrar. Clic fuera, cierra. Sin desplegable nativo del navegador.
+
+**Calendario propio.** Botón que abre una rejilla de días: no hay selector de fecha del navegador
+ni calendario del sistema. Siete columnas de lunes a domingo, cabecera en `caption-mono-sm`, el
+día elegido en blanco sobre canvas y el día de hoy en `--sunset`. Teclado: flechas para mover el
+día, Inicio y Fin para los extremos de la semana, Re Pág y Av Pág para el mes, Enter para
+elegir, Escape para cerrar. La fecha se guarda siempre como `YYYY-MM-DD`.
+
+**Aviso.** Dos tonos: éxito en blanco sobre `--canvas-soft` con icono de check, error en
+`--sunset` con icono de alerta. Se anuncia con `role="status"` o `role="alert"` según el tono, y
+el error se borra en cuanto el usuario toca el campo, no cuando vuelve a enviar.
+
+**Progreso.** Icono girando dentro del botón mientras la petición está en marcha, con el botón
+deshabilitado, el texto intacto y `aria-busy`. Nunca la palabra «cargando». El giro se detiene con
+`prefers-reduced-motion`.
+
 **Tabla, el componente protagonista.** Cabecera en `caption-mono-sm` mayúsculas y mute, cuerpo en
 `body-sm`, filetes horizontales de 1 px sin verticales, fila al pasar con `rgba(255,255,255,.03)`.
 Importes en mono a la derecha con cifras tabulares. La última columna es el neto: blanco si gana,

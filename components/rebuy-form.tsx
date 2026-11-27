@@ -1,15 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useReducer, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Notice } from "@/components/ui/notice";
+import { Select } from "@/components/ui/select";
 import type { Dict, Locale } from "@/lib/i18n/dictionary";
 import { postJson } from "@/lib/sessions/client-api";
-import type { SessionError } from "@/lib/sessions/errors";
 import { errorText } from "@/lib/sessions/messages";
 import { formatCents } from "@/lib/sessions/money";
+import { noticeReducer } from "@/lib/ui/form-notice";
+import { flashNotice } from "@/lib/ui/flash";
 
 export function RebuyForm({
   sessionId,
@@ -23,16 +26,17 @@ export function RebuyForm({
   locale: Locale;
 }) {
   const router = useRouter();
-  const [error, setError] = useState<SessionError | null>(null);
+  const [notice, dispatch] = useReducer(noticeReducer, null);
+  const [playerId, setPlayerId] = useState(players[0]?.id ?? "");
   const [pending, startTransition] = useTransition();
-  const message = error ? errorText(error, locale) : null;
+  const amountRef = useRef<HTMLInputElement>(null);
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
 
-    setError(null);
+    dispatch({ type: "reset" });
     startTransition(async () => {
       const result = await postJson<{ amountCents: number }>(`/api/sessions/${sessionId}/rebuy`, {
         playerId: String(formData.get("playerId") ?? ""),
@@ -40,34 +44,41 @@ export function RebuyForm({
       });
 
       if (!result.ok) {
-        setError(result.error);
+        dispatch({ type: "error", text: errorText(result.error, locale) });
         if (result.unauthorized) router.push("/login");
         return;
       }
 
-      form.reset();
+      // Solo se vacía el importe: el jugador se queda, que es lo que se acaba de usar.
+      if (amountRef.current) amountRef.current.value = "";
+      flashNotice({ tone: "success", text: t.notice.rebuyAdded });
       router.refresh();
     });
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form
+      onSubmit={onSubmit}
+      onChange={() => dispatch({ type: "edit" })}
+      className="flex flex-col gap-4"
+    >
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem_auto] sm:items-end">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="rebuy-player" className="caption-mono-sm">
+          <Label id="rebuy-player-label" htmlFor="rebuy-player" className="caption-mono-sm">
             {t.session.rebuyFor}
           </Label>
-          <select
+          <Select
             id="rebuy-player"
             name="playerId"
-            className="h-10 w-full rounded-lg border border-hairline bg-canvas-soft px-3 text-[14px] text-ink outline-none focus-visible:border-white/40"
-          >
-            {players.map((player) => (
-              <option key={player.id} value={player.id} className="bg-canvas-soft">
-                {player.name}
-              </option>
-            ))}
-          </select>
+            labelId="rebuy-player-label"
+            value={playerId}
+            onChange={(next) => {
+              setPlayerId(next);
+              dispatch({ type: "edit" });
+            }}
+            options={players.map((player) => ({ value: player.id, label: player.name }))}
+            invalid={notice?.tone === "error"}
+          />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="rebuy-amount" className="caption-mono-sm">
@@ -75,22 +86,23 @@ export function RebuyForm({
           </Label>
           <Input
             id="rebuy-amount"
+            ref={amountRef}
             name="amount"
             inputMode="decimal"
             placeholder={formatCents(2000, locale)}
-            aria-invalid={Boolean(message)}
+            aria-invalid={notice?.tone === "error"}
             className="num h-10 rounded-lg border-hairline bg-canvas-soft px-4 text-[14px]"
           />
         </div>
-        <Button type="submit" variant="outline" disabled={pending}>
+        <Button type="submit" variant="outline" pending={pending}>
           {t.session.rebuyCta}
         </Button>
       </div>
 
-      {message ? (
-        <p role="alert" className="body-sm text-sunset">
-          {message}
-        </p>
+      {notice ? (
+        <Notice tone={notice.tone} onDismiss={() => dispatch({ type: "reset" })}>
+          {notice.text}
+        </Notice>
       ) : null}
     </form>
   );

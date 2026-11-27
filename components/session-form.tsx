@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useReducer, useState, useTransition } from "react";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Notice } from "@/components/ui/notice";
 import type { Dict, Locale } from "@/lib/i18n/dictionary";
 import { postJson } from "@/lib/sessions/client-api";
-import type { SessionError } from "@/lib/sessions/errors";
 import { errorText } from "@/lib/sessions/messages";
 import { formatCents } from "@/lib/sessions/money";
+import { noticeReducer } from "@/lib/ui/form-notice";
+import { flashNotice } from "@/lib/ui/flash";
+import { todayIso } from "@/lib/ui/calendar";
 
 export function SessionForm({
   t,
@@ -26,9 +30,9 @@ export function SessionForm({
   const router = useRouter();
   const [keys, setKeys] = useState([0, 1]);
   const nextKey = useRef(2);
-  const [error, setError] = useState<SessionError | null>(null);
+  const [notice, dispatch] = useReducer(noticeReducer, null);
+  const [playedOn, setPlayedOn] = useState(todayIso());
   const [pending, startTransition] = useTransition();
-  const message = error ? errorText(error, locale) : null;
 
   function addPlayer() {
     setKeys((current) => [...current, nextKey.current++]);
@@ -44,7 +48,7 @@ export function SessionForm({
     const names = formData.getAll("playerName").map((value) => String(value));
     const amounts = formData.getAll("buyIn").map((value) => String(value));
 
-    setError(null);
+    dispatch({ type: "reset" });
     startTransition(async () => {
       const result = await postJson<{ id: string }>("/api/sessions", {
         playedOn: String(formData.get("playedOn") ?? ""),
@@ -53,29 +57,39 @@ export function SessionForm({
       });
 
       if (!result.ok) {
-        setError(result.error);
+        dispatch({ type: "error", text: errorText(result.error, locale) });
         if (result.unauthorized) router.push("/login");
         return;
       }
 
+      flashNotice({ tone: "success", text: t.notice.sessionCreated });
       router.push(`/sessions/${result.value.id}`);
       router.refresh();
     });
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-8">
+    <form
+      onSubmit={onSubmit}
+      onChange={() => dispatch({ type: "edit" })}
+      className="flex flex-col gap-8"
+    >
       <Card className="grid gap-5 p-6 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="playedOn" className="caption-mono-sm">
             {t.form.date}
           </Label>
-          <Input
+          <DatePicker
             id="playedOn"
             name="playedOn"
-            type="date"
+            value={playedOn}
+            onChange={(next) => {
+              setPlayedOn(next);
+              dispatch({ type: "edit" });
+            }}
+            locale={locale}
+            labels={t.calendar}
             required
-            className="h-10 rounded-lg border-hairline bg-canvas-soft px-4 text-[14px]"
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -116,7 +130,7 @@ export function SessionForm({
                 name="buyIn"
                 inputMode="decimal"
                 placeholder={formatCents(2000, locale)}
-                aria-invalid={Boolean(message)}
+                aria-invalid={notice?.tone === "error"}
                 className="num h-10 rounded-lg border-hairline bg-canvas-soft px-4 text-[14px]"
               />
             </div>
@@ -137,14 +151,14 @@ export function SessionForm({
         </Button>
       </div>
 
-      {message ? (
-        <p role="alert" className="body-sm text-sunset">
-          {message}
-        </p>
+      {notice ? (
+        <Notice tone={notice.tone} onDismiss={() => dispatch({ type: "reset" })}>
+          {notice.text}
+        </Notice>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" pending={pending}>
           {t.form.submit}
         </Button>
         <Button asChild variant="outline">

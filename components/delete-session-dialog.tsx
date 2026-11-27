@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useReducer, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,10 +12,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Notice } from "@/components/ui/notice";
 import type { Dict, Locale } from "@/lib/i18n/dictionary";
 import { postJson } from "@/lib/sessions/client-api";
-import type { SessionError } from "@/lib/sessions/errors";
 import { errorText } from "@/lib/sessions/messages";
+import { noticeReducer } from "@/lib/ui/form-notice";
+import { flashNotice } from "@/lib/ui/flash";
 
 /** Borrar pide confirmación: un diálogo con la consecuencia escrita, sin sombra y sin adorno. */
 export function DeleteSessionDialog({
@@ -29,21 +31,21 @@ export function DeleteSessionDialog({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<SessionError | null>(null);
+  const [notice, dispatch] = useReducer(noticeReducer, null);
   const [pending, startTransition] = useTransition();
-  const message = error ? errorText(error, locale) : null;
 
   function onDelete() {
-    setError(null);
+    dispatch({ type: "reset" });
     startTransition(async () => {
       const result = await postJson<{ deleted: true }>(`/api/sessions/${sessionId}/delete`, {});
 
       if (!result.ok) {
-        setError(result.error);
+        dispatch({ type: "error", text: errorText(result.error, locale) });
         if (result.unauthorized) router.push("/login");
         return;
       }
 
+      flashNotice({ tone: "success", text: t.notice.sessionDeleted });
       setOpen(false);
       router.push("/sessions");
       router.refresh();
@@ -55,7 +57,7 @@ export function DeleteSessionDialog({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setError(null);
+        if (!next) dispatch({ type: "reset" });
       }}
     >
       <DialogTrigger asChild>
@@ -72,7 +74,7 @@ export function DeleteSessionDialog({
         </DialogHeader>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="destructive" disabled={pending} onClick={onDelete}>
+          <Button type="button" variant="destructive" pending={pending} onClick={onDelete}>
             {t.session.deleteConfirm}
           </Button>
           <DialogClose asChild>
@@ -80,10 +82,14 @@ export function DeleteSessionDialog({
               {t.session.cancel}
             </Button>
           </DialogClose>
-          {message ? (
-            <p role="alert" className="body-sm w-full text-sunset">
-              {message}
-            </p>
+          {notice ? (
+            <Notice
+              tone={notice.tone}
+              onDismiss={() => dispatch({ type: "reset" })}
+              className="w-full"
+            >
+              {notice.text}
+            </Notice>
           ) : null}
         </div>
       </DialogContent>
