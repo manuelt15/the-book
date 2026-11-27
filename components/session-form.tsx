@@ -74,7 +74,7 @@ export function SessionForm({
       onChange={() => dispatch({ type: "edit" })}
       className="flex flex-col gap-8"
     >
-      <Card className="grid gap-5 p-6 sm:grid-cols-2">
+      <Card className="grid gap-5 overflow-visible p-6 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="playedOn" className="caption-mono-sm">
             {t.form.date}

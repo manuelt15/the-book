@@ -140,7 +140,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
 
         {open ? (
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <Card className="p-6">
+            <Card className="overflow-visible p-6">
               <p className="caption-mono mb-4">{t.session.addRebuy}</p>
               <RebuyForm
                 sessionId={session.id}
