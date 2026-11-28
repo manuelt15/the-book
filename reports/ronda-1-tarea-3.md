@@ -193,7 +193,7 @@ primera persona de 3 a 5 frases.
 
 **Lo que no puedo firmar es la literalidad**, y es justo lo que pide el encargo. No tengo el texto que Manuel
 acordó: busqué en el repo (`git grep` de los títulos y de palabras distintivas: solo aparecen en `ENTREGA.md`) y en
-`~/.hermes` (`Holded`, `Kapso`, `publicadas en tiendas`, `ejercicio suelto`, `manueltorres.pro`: ninguna copia del
+`la configuración local` (`Holded`, `Kapso`, `publicadas en tiendas`, `ejercicio suelto`, `manueltorres.pro`: ninguna copia del
 formulario). Sin el original no se puede decir «no está resumido ni reescrito»; solo que tiene forma de respuesta
 completa. Para que el padre pueda cotejarlo sin volver a abrir el fichero, dejo el `sha256` de cada párrafo (16
 primeros dígitos) y su longitud:
@@ -213,7 +213,7 @@ $ hermes profile list | grep -c running
 11                       # «once perfiles»: hermes (default) + ciso, creative-director, cto,
                          #  head-of-data/design/engineering/platform/quality/writing, sre
 
-$ python3 … (lee ~/.hermes/cron/jobs.json)      # 4 jobs; los de auditoría:
+$ python3 … (lee configuración local de tareas)      # 4 jobs; los de auditoría:
 - Auditoría de seguridad diaria — un repo por día | 30 5 * * 1-5 | enabled: True   # «un auditor que pasa cada mañana»
 - Auditoría · remate del escaneo            | 0 7 * * 1-5   | enabled: True
 
@@ -681,7 +681,7 @@ Los dos valores editados siguen ahí después de re-ejecutar el seed: no pisa fi
 ### Cierre: nada corriendo, nada tocado
 
 ```console
-$ python3 ~/.hermes/scripts/procesos-abiertos.py
+$ python3 scripts/procesos-abiertos.py
 Puertos de preview (3000-3010):
   limpios
 
@@ -718,7 +718,7 @@ fallo de código:
 
 ## Qué queda sin cubrir y por qué
 
-- **La literalidad de las cinco respuestas.** No hay copia del formulario de Manuel en el repo ni en `~/.hermes`
+- **La literalidad de las cinco respuestas.** No hay copia del formulario de Manuel en el repo ni en `la configuración local`
   (búsquedas arriba). Sin el original no se puede afirmar «literal»; dejo longitud y `sha256` de cada párrafo para
   que el padre lo coteje en un minuto.
 - **Vercel y el proyecto Supabase alojado.** Sin URL, sin panel y sin credenciales: protección de despliegue, pestaña

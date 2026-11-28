@@ -389,7 +389,7 @@ $ pg_ctl -D data stop -m fast
 server stopped ; STOP=0
 $ rm -rf data seed-otro.sql
 
-$ python3 ~/.hermes/scripts/procesos-abiertos.py
+$ python3 scripts/procesos-abiertos.py
 Puertos de preview (3000-3010): limpios
 Veredicto: limpio
 
