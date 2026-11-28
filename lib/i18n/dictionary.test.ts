@@ -78,6 +78,12 @@ describe("dictionary", () => {
     }
   });
 
+  it("el título de la pestaña cambia de idioma y deja en inglés solo el nombre", () => {
+    expect(dictionaries.en.meta.title).toBe("The Book · session ledger");
+    expect(dictionaries.es.meta.title).toBe("The Book · libro de sesiones");
+    expect(dictionaries.es.meta.title).not.toContain("session ledger");
+  });
+
   it("no aparece la palabra «cargando» en ningún texto de la app", () => {
     for (const locale of LOCALES) {
       for (const [path, value] of Object.entries(dictionaries[locale])) {

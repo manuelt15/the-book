@@ -10,7 +10,7 @@ Numbered so they can be cited in commits and reports. Every one is checkable wit
 | D4 | A session only closes when buy-ins and cash-outs match to the cent | A one-cent gap makes the close fail |
 | D5 | Deleting a session leaves the ledger as it was | Snapshot, create, delete, compare |
 | D6 | Forms show the server message, not a generic one | Import 0 and an unbalanced close, reading the text on screen |
-| D7 | `npm run build`, `npx tsc --noEmit` and `npx vitest run` pass | The three commands, output pasted |
+| D7 | `npm run build`, `npx tsc --noEmit` and `npx vitest run` pass | The three commands, output pasted; on a fresh clone `npm run verify` generates Next's route types first |
 | D8 | No secret in the repository | `git grep` over the tree, and `.env.local` in `.gitignore` |
 | D9 | The app answers in production without a Vercel login | Incognito window, production URL |
 | D10 | Seed data is fictional and uses `example.com` | Read `supabase/seed.sql` |

@@ -11,6 +11,8 @@ export function isLocale(value: string | undefined | null): value is Locale {
 
 type Dict = {
   nav: { sessions: string; newSession: string; signIn: string; signOut: string; language: string };
+  /** Título de la pestaña del navegador: el nombre del producto y el libro, en cada idioma. */
+  meta: { title: string };
   auth: {
     eyebrow: string;
     title: string;
@@ -167,6 +169,7 @@ export const dictionaries: Record<Locale, Dict> = {
       signOut: "Sign out",
       language: "Language",
     },
+    meta: { title: "The Book · session ledger" },
     auth: {
       eyebrow: "SIGN IN",
       title: "The ledger is private.",
@@ -349,6 +352,7 @@ export const dictionaries: Record<Locale, Dict> = {
       signOut: "Salir",
       language: "Idioma",
     },
+    meta: { title: "The Book · libro de sesiones" },
     auth: {
       eyebrow: "ENTRAR",
       title: "El libro es privado.",

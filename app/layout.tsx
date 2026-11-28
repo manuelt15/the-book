@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { getLocale } from "@/lib/i18n";
+import { dict, getLocale } from "@/lib/i18n";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,10 +15,15 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "The Book · session ledger",
-  description: "Buy-ins, rebuys and cash-outs for a home game, settled to the cent.",
-};
+// El título de la pestaña sale del diccionario y cambia con el idioma.
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+
+  return {
+    title: dict(locale).meta.title,
+    description: "Buy-ins, rebuys and cash-outs for a home game, settled to the cent.",
+  };
+}
 
 // El idioma sale de una cookie, así que el segmento puede bloquear en servidor.
 export const instant = false;
