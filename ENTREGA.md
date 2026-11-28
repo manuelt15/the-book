@@ -8,18 +8,22 @@ Repo      [DATO: URL del repositorio]
 Test user [DATO: correo] / [DATO: contraseña]
 ```
 
-## Ten minutes, no account needed
+## Ten minutes, starting without an account
 
-1. **Open the app in an incognito window.** No Vercel login, no sign-in wall. If you see a login page,
-   something is wrong.
-2. **Look at the demo.** A closed session with its players, its buy-ins and its settle-up table, with
-   no account.
-3. **Flip the language switch to Spanish.** Every string changes. Nothing stays in English.
-4. **Sign in** with the test user above.
+1. **Open the app in an incognito window.** There is no Vercel login in front of it: the landing page
+   loads with no account and no sign-in.
+2. **Look at the sample session.** Five players, 180 euros in and out, and below it the settle-up
+   table with the transfers that clear the balance. The buttons on this page are decorative; the
+   working app is under *Sessions*.
+3. **Flip the language switch to Spanish.** Every label, every message and the dates change language;
+   only the app's own title stays as it is.
+4. **Sign in** at `/login` with the test user above.
 5. **Break the pot.** Close a session with a cash-out that is one cent off. It has to refuse and tell
    you the exact amount missing.
-6. **Check the split.** Three players and a 10 euro pot: 3.34, 3.33, 3.33. Seven players and 100 euros
-   also add up to the cent.
+6. **Read the settlement.** The closed session the seed leaves shows each player's net and the table
+   of who pays whom, in the fewest transfers instead of one payment per pair: five players with
+   185.00 in and 185.00 out clear in three payments (Carla to Diego 15.00, Elena to Ana 15.00, Bruno
+   to Ana 9.00).
 7. **Delete a session** and check the totals return to where they were.
 8. **Read the loop.** `reports/` has every round Testing wrote, including the ones that said `NO APTO`,
    with the commit that fixed them.
@@ -35,15 +39,31 @@ Test user [DATO: correo] / [DATO: contraseña]
 Four rounds per task, maximum. It is written in `CLAUDE.md` because a loop without a limit is a loop
 that never ends.
 
-## The four answers
+## The five answers
 
-1. **What did you build and why.** [DATO]
-2. **How do the agents split the work.** [DATO]
-3. **A real bug Testing caught.** [DATO]
-4. **What would you change with another day.** [DATO]
+**1. Integraciones con otros programas**
+
+> Dos: Kapso, para mensajería de WhatsApp, y Gmail. En las dos el trabajo es el mismo, que la app lea y escriba sin que nadie tenga que copiar y pegar, con los permisos lo más cerrados posible. Con Holded y con A3 no he trabajado, y prefiero decirlo a inventármelo.
+
+**2. Apps publicadas en tiendas**
+
+> En tiendas no he publicado nada, ni en App Store ni en Google Play. Lo que tengo en producción son aplicaciones web y PWA: se abren desde el navegador, se instalan en el móvil y se actualizan solas, sin pasar por revisión de tienda. Para lo que hago hoy me ha bastado, y publicar en tiendas es algo que tengo pendiente.
+
+**3. Sistemas de agentes**
+
+> Tres. El más grande es Hermes, mi entorno personal: once perfiles con un papel cada uno (dirección, seguridad, diseño, datos, infraestructura), un auditor que pasa cada mañana por un repositorio y deja los hallazgos con su prueba, y tareas programadas que corren solas. El segundo es un agente nocturno sobre un ERP que mantengo: cada noche actualiza dependencias, abre una rama, pasa los tests y deja el pull request listo para que una persona lo apruebe, sin tocar producción. El tercero es esta prueba: un orquestador que reparte el trabajo, un agente que programa y otro que revisa y devuelve los fallos hasta que la directriz se cumple.
+
+**4. Cómo se le dice a un cliente que algo no entra en lo contratado**
+
+> Se lo digo en cuanto lo veo, no al final. Le explico tres cosas: qué pidió, qué hay que hacer de más y qué implica. Si entra en el contrato, lo hago; si no, le doy el precio y el tiempo aparte y que decida él. Lo que no hago es meterlo en silencio y cobrarlo luego, ni decir que sí a todo para quedar bien y entregar tarde. Si la petición cambia el alcance de verdad, se cambia el contrato, no se estira el trabajo gratis.
+
+**5. Algo más que quieras contarnos**
+
+> En mi GitHub (github.com/manuelt15) y en mi portafolio (manueltorres.pro) hay más trabajo del que cabe en una prueba: aplicaciones en producción, herramientas internas y algún experimento. Están abiertos a quien quiera mirarlos. Me interesa seguir con vosotros y aportar en lo que haga falta, y esta prueba es una muestra de cómo trabajo, no un ejercicio suelto.
 
 ## Notes
 
-- Supabase free projects pause after a week of low activity. A daily cron keeps this one warm, and the
-  project can be restored for up to a year if it ever sleeps.
-- Everything in the demo is fictional. Reset it with the button in the app.
+- The free Supabase project can pause after a week without activity; from the dashboard it can be
+  restored. Nothing keeps it awake: there is no cron and no ping.
+- Everything in the demo is fictional. A deleted session comes back by running `supabase/seed.sql`
+  again with the test user's email; edits to rows that still exist are not undone.

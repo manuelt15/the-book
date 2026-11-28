@@ -80,7 +80,16 @@ Two consequences worth knowing:
 4. Create the user you will sign in with in *Authentication → Users → Add user*. There is no sign-up
    screen on purpose: the ledger is single-owner, and an open registration form would only add accounts
    that see an empty book.
-5. `npm run dev` and sign in at <http://localhost:3000/login>.
+5. Seed a fictional book, so there is something to look at without creating data by hand: paste
+   `supabase/seed.sql` into the SQL editor and press Run, after step 4. The first line of the block's
+   declarations holds the email (`demo@example.com`), marked with ✏️: change it for the one of the
+   user you just created. It leaves two invented sessions owned by that user, one open with rebuys and
+   one closed whose buy-ins and cash-outs balance to the cent, so its settle-up table is there to read
+   on arrival. Pasting the file twice changes nothing: every row has a fixed id and is inserted with
+   `on conflict do nothing`. If the email is not in `auth.users`, it inserts nothing and says so with
+   a `NOTICE` in the editor's messages tab, which is not an error. The ids are fixed too, so
+   re-running it with a different email does not move the sessions to the new owner.
+6. `npm run dev` and sign in at <http://localhost:3000/login>.
 
 ## The flow to try
 
