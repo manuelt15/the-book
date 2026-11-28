@@ -29,9 +29,10 @@ I implement exactly the task I am given. Not one feature more.
 I run these three and **paste the real output**, not a summary:
 
 ```
-npx tsc --noEmit
-npx vitest run
-npm run build
+npm run verify          # next typegen && tsc --noEmit && vitest run && next build
 ```
+
+In a fresh clone the route types do not exist yet, so `tsc` has to run **after** `next typegen`
+(or after a build). If you run them one by one, that order is not optional.
 
 If something does not compile, I say so. I do not hand over a known failure hoping Testing misses it.
