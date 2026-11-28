@@ -50,6 +50,17 @@ type Dict = {
     statusClosed: string;
     open: string;
   };
+  /** Aviso de la demo: datos ficticios en memoria y sin login. */
+  demo: {
+    badge: string;
+    line: string;
+  };
+  /** Pantalla de un despliegue de producción sin configuración de Supabase. */
+  config: {
+    eyebrow: string;
+    title: string;
+    line: string;
+  };
   form: {
     title: string;
     date: string;
@@ -184,6 +195,15 @@ export const dictionaries: Record<Locale, Dict> = {
       statusOpen: "Open",
       statusClosed: "Closed",
       open: "Open the session",
+    },
+    demo: {
+      badge: "DEMO",
+      line: "Fictional data kept in memory. Nothing is saved, and it resets when the server restarts.",
+    },
+    config: {
+      eyebrow: "CONFIGURATION",
+      title: "This deployment has no database settings.",
+      line: "Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in the environment and restart. Demo mode is off in production on purpose: there, a demo would pass for the real app.",
     },
     form: {
       title: "Open a session",
@@ -326,6 +346,15 @@ export const dictionaries: Record<Locale, Dict> = {
       statusOpen: "Abierta",
       statusClosed: "Cerrada",
       open: "Abrir la sesión",
+    },
+    demo: {
+      badge: "DEMO",
+      line: "Datos ficticios en memoria. No se guarda nada y se reinicia al reiniciar el servidor.",
+    },
+    config: {
+      eyebrow: "CONFIGURACIÓN",
+      title: "Este despliegue no tiene la base de datos configurada.",
+      line: "Define NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en el entorno y reinicia. El modo demo está apagado en producción a propósito: ahí una demo se confundiría con la app real.",
     },
     form: {
       title: "Abrir una sesión",

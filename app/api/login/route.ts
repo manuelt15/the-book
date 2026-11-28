@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { appMode } from "@/lib/demo/mode";
 import { readText } from "@/lib/sessions/api-body";
 import { createClient } from "@/lib/supabase/server";
 
@@ -7,6 +8,12 @@ import { createClient } from "@/lib/supabase/server";
  * el 401 está reservado a "no hay sesión", que en el navegador significa irse al login.
  */
 export async function POST(request: Request) {
+  // Sin Supabase configurado no hay cuentas: la demo no pide login y un despliegue sin
+  // configurar ya lo dice en pantalla, así que aquí no hay nada que validar.
+  if (appMode() !== "supabase") {
+    return NextResponse.json({ error: { code: "signIn" } }, { status: 400 });
+  }
+
   const body = ((await request.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const email = readText(body.email).trim();
   const password = readText(body.password);

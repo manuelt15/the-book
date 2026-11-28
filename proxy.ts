@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { appMode } from "@/lib/demo/mode";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 /**
@@ -7,6 +8,10 @@ import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
  * hay usuario. La portada y la demo quedan fuera del matcher: se ven sin cuenta.
  */
 export async function proxy(request: NextRequest) {
+  // Sin Supabase configurado no hay sesión que refrescar ni login que exigir: la demo entra
+  // sola y un despliegue sin configurar lo dice en su propia pantalla.
+  if (appMode() !== "supabase") return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(getSupabaseUrl(), getSupabaseAnonKey(), {

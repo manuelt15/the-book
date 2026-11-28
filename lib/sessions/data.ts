@@ -1,14 +1,17 @@
 import { getCurrentUser, requireUser } from "@/lib/auth";
+import { appMode } from "@/lib/demo/mode";
 import { createClient } from "@/lib/supabase/server";
 import { buildSessionDetail, type SessionDetail } from "./detail";
+import { demoStore } from "./demo-store";
 import type { BookStore, SessionOverview } from "./store";
 import { SupabaseStore } from "./supabase-store";
 
 /**
- * El almacén de esta petición. Exige sesión: sin usuario no hay libro, y el redirect al login
- * lo lanza `requireUser`.
+ * El almacén de esta petición. Sin Supabase configurado sirve el libro de la demo, que no pide
+ * usuario; con configuración exige sesión, y el redirect al login lo lanza `requireUser`.
  */
 export async function bookStore(): Promise<BookStore> {
+  if (appMode() === "demo") return demoStore();
   const user = await requireUser();
   const client = await createClient();
   return new SupabaseStore(client, user.id);
@@ -19,6 +22,7 @@ export async function bookStore(): Promise<BookStore> {
  * redirect aquí rompería el fetch del navegador.
  */
 export async function storeForRequest(): Promise<BookStore | null> {
+  if (appMode() === "demo") return demoStore();
   const user = await getCurrentUser();
   if (!user) return null;
   const client = await createClient();

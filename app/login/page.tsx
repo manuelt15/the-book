@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { LanguageSwitch } from "@/components/language-switch";
+import { ConfigProblem } from "@/components/mode-notice";
 import { Card } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/auth";
+import { appMode } from "@/lib/demo/mode";
 import { dict, getLocale } from "@/lib/i18n";
 import { LoginForm } from "./login-form";
 
@@ -9,11 +11,17 @@ import { LoginForm } from "./login-form";
 export const instant = false;
 
 export default async function LoginPage() {
-  const user = await getCurrentUser();
-  if (user) redirect("/sessions");
-
+  const mode = appMode();
   const locale = await getLocale();
   const t = dict(locale);
+
+  // Sin Supabase no hay cuenta que pedir: la demo entra directa, y en producción sin configurar
+  // la pantalla dice qué falta en vez de ofrecer un formulario que no puede funcionar.
+  if (mode === "demo") redirect("/sessions");
+  if (mode === "misconfigured") return <ConfigProblem t={t} />;
+
+  const user = await getCurrentUser();
+  if (user) redirect("/sessions");
 
   return (
     <main className="flex min-h-dvh flex-col">
