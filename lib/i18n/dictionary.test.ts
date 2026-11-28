@@ -69,6 +69,15 @@ describe("dictionary", () => {
     }
   });
 
+  it("el titular y el eyebrow no llevan escritos a mano el número ni el día", () => {
+    for (const locale of LOCALES) {
+      expect(dictionaries[locale].home.title, locale).toContain("{count}");
+      expect(dictionaries[locale].home.title, locale).not.toMatch(/\d/);
+      expect(dictionaries[locale].home.eyebrow, locale).toContain("{weekday}");
+      expect(dictionaries[locale].home.eyebrow, locale).not.toMatch(/\d/);
+    }
+  });
+
   it("no aparece la palabra «cargando» en ningún texto de la app", () => {
     for (const locale of LOCALES) {
       for (const [path, value] of Object.entries(dictionaries[locale])) {

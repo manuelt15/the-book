@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,10 +12,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { LanguageSwitch } from "@/components/language-switch";
+import { appMode } from "@/lib/demo/mode";
 import { getLocale, dict } from "@/lib/i18n";
+import { eyebrow, playersTitle } from "@/lib/i18n/home";
 
 // Datos de la demo, ficticios. Los importes van en céntimos, como en la base de datos.
 const demo = {
+  playedOn: "2026-11-21",
+  place: "Malasaña",
   potInCents: 18000,
   potOutCents: 18000,
   players: [
@@ -39,29 +44,39 @@ const signed = (cents: number) =>
 export default async function Home() {
   const locale = await getLocale();
   const t = dict(locale);
+  const mode = appMode();
 
   return (
     <>
       <nav className="sticky top-0 z-10 border-b border-hairline bg-canvas">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-8">
           <span className="display-xs">
-            The Book <span className="text-mute">/ session ledger</span>
+            The Book <span className="text-mute">{t.home.logoTagline}</span>
           </span>
           <div className="flex-1" />
           <LanguageSwitch locale={locale} label={t.nav.language} />
-          <Button variant="outline" size="sm">
-            {t.nav.sessions}
+          {mode === "supabase" ? (
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/login">{t.nav.signIn}</Link>
+            </Button>
+          ) : null}
+          <Button asChild variant="outline" size="sm">
+            <Link href="/sessions">{t.nav.sessions}</Link>
           </Button>
         </div>
       </nav>
 
       <section className="px-8 py-16">
         <div className="mx-auto max-w-[1200px]">
-          <p className="caption-mono">{t.home.eyebrow}</p>
-          <h1 className="display-md mt-4 mb-5 max-w-[18ch] md:display-lg">{t.home.title}</h1>
+          <p className="caption-mono">{eyebrow(t, demo.playedOn, demo.place)}</p>
+          <h1 className="display-md mt-4 mb-5 max-w-[18ch] md:display-lg">
+            {playersTitle(t, demo.players.length)}
+          </h1>
           <p className="body-lg max-w-[52ch] text-body">{t.home.lead}</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button>{t.home.primary}</Button>
+            <Button asChild>
+              <Link href="/sessions">{t.home.primary}</Link>
+            </Button>
             <Button variant="outline">{t.home.secondary}</Button>
           </div>
         </div>
@@ -209,7 +224,7 @@ export default async function Home() {
 
       <footer className="border-t border-hairline px-8 py-12">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-4">
-          <span className="body-sm text-mute">The Book · a session ledger for home games</span>
+          <span className="body-sm text-mute">{t.home.footer}</span>
           <div className="flex-1" />
           <span className="caption-mono-sm">EN · ES</span>
         </div>

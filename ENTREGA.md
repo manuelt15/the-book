@@ -13,10 +13,12 @@ Test user [DATO: correo] / [DATO: contraseña]
 1. **Open the app in an incognito window.** There is no Vercel login in front of it: the landing page
    loads with no account and no sign-in.
 2. **Look at the sample session.** Five players, 180 euros in and out, and below it the settle-up
-   table with the transfers that clear the balance. The buttons on this page are decorative; the
-   working app is under *Sessions*.
-3. **Flip the language switch to Spanish.** Every label, every message and the dates change language;
-   only the app's own title stays as it is.
+   table with the transfers that clear the balance. The rest of the buttons on this page are
+   decorative; to reach the working app, press the **Sessions** button in the header, or open
+   `/sessions` directly.
+3. **Flip the language switch to Spanish.** Every label, every message, the footer and the dates
+   change language; only the product's name, *The Book*, and the poker term *buy-in* stay as they
+   are.
 4. **Sign in** at `/login` with the test user above.
 5. **Break the pot.** Close a session with a cash-out that is one cent off. It has to refuse and tell
    you the exact amount missing.

@@ -10,7 +10,7 @@ export function isLocale(value: string | undefined | null): value is Locale {
 }
 
 type Dict = {
-  nav: { sessions: string; newSession: string; signOut: string; language: string };
+  nav: { sessions: string; newSession: string; signIn: string; signOut: string; language: string };
   auth: {
     eyebrow: string;
     title: string;
@@ -20,9 +20,17 @@ type Dict = {
     submit: string;
   };
   home: {
+    /** Plantilla del eyebrow: `{weekday}`, `{day}`, `{month}`, `{year}`, `{place}`. */
     eyebrow: string;
+    /** Días completos, de lunes a domingo, como `calendar.weekdays`. */
+    weekdays: string[];
+    /** Meses abreviados, de enero a diciembre: el eyebrow no lleva el nombre entero. */
+    monthsShort: string[];
+    /** Plantilla del titular: `{count}` sale de los jugadores de la muestra. */
     title: string;
     lead: string;
+    logoTagline: string;
+    footer: string;
     primary: string;
     secondary: string;
     metrics: { players: string; potIn: string; potOut: string; transfers: string };
@@ -152,7 +160,13 @@ export type { Dict };
 
 export const dictionaries: Record<Locale, Dict> = {
   en: {
-    nav: { sessions: "Sessions", newSession: "New session", signOut: "Sign out", language: "Language" },
+    nav: {
+      sessions: "Sessions",
+      newSession: "New session",
+      signIn: "Sign in",
+      signOut: "Sign out",
+      language: "Language",
+    },
     auth: {
       eyebrow: "SIGN IN",
       title: "The ledger is private.",
@@ -162,9 +176,34 @@ export const dictionaries: Record<Locale, Dict> = {
       submit: "Sign in",
     },
     home: {
-      eyebrow: "THURSDAY 21 NOV 2026 · MALASAÑA",
-      title: "Six players. One pot. Nothing missing.",
+      eyebrow: "{weekday} {day} {month} {year} · {place}",
+      weekdays: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      monthsShort: [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ],
+      title: "{count} players. One pot. Nothing missing.",
       lead: "Buy-ins go in one side, cash-outs come out the other. The session only closes when both totals match to the cent.",
+      logoTagline: "/ session ledger",
+      footer: "The Book · a session ledger for home games",
       primary: "Open tonight's session",
       secondary: "Add a rebuy",
       metrics: { players: "players", potIn: "pot in", potOut: "pot out", transfers: "transfers" },
@@ -303,7 +342,13 @@ export const dictionaries: Record<Locale, Dict> = {
     },
   },
   es: {
-    nav: { sessions: "Sesiones", newSession: "Nueva sesión", signOut: "Salir", language: "Idioma" },
+    nav: {
+      sessions: "Sesiones",
+      newSession: "Nueva sesión",
+      signIn: "Entrar",
+      signOut: "Salir",
+      language: "Idioma",
+    },
     auth: {
       eyebrow: "ENTRAR",
       title: "El libro es privado.",
@@ -313,9 +358,34 @@ export const dictionaries: Record<Locale, Dict> = {
       submit: "Entrar",
     },
     home: {
-      eyebrow: "JUEVES 21 NOV 2026 · MALASAÑA",
-      title: "Seis jugadores. Un bote. Nada fuera.",
+      eyebrow: "{weekday} {day} {month} {year} · {place}",
+      weekdays: [
+        "lunes",
+        "martes",
+        "miércoles",
+        "jueves",
+        "viernes",
+        "sábado",
+        "domingo",
+      ],
+      monthsShort: [
+        "ene",
+        "feb",
+        "mar",
+        "abr",
+        "may",
+        "jun",
+        "jul",
+        "ago",
+        "sep",
+        "oct",
+        "nov",
+        "dic",
+      ],
+      title: "{count} jugadores. Un bote. Nada fuera.",
       lead: "Los buy-ins entran por un lado y las cajas salen por el otro. La sesión solo se cierra cuando los dos totales cuadran al céntimo.",
+      logoTagline: "/ libro de sesiones",
+      footer: "The Book · un libro de sesiones para partidas en casa",
       primary: "Abrir la sesión de hoy",
       secondary: "Añadir recompra",
       metrics: { players: "jugadores", potIn: "entra", potOut: "sale", transfers: "transferencias" },
