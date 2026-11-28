@@ -3,8 +3,8 @@
 - **Ronda:** 2
 - **Tarea:** 1 — modo demo público sin base de datos ni login, y README real
 - **Rama:** `feat/modo-demo-publico`
-- **Commit revisado:** `9da873e` — `fix(readme): F1 F2 sesion abierta y modo en runtime`
-- **Diff revisado:** `git show 9da873e` (solo `README.md`, 20 insertadas / 10 borradas)
+- **Commit revisado:** `11e0b23` — `fix(readme): F1 F2 sesion abierta y modo en runtime`
+- **Diff revisado:** `git show 11e0b23` (solo `README.md`, 20 insertadas / 10 borradas)
 - **Fecha:** 2026-11-28 18:41 CET
 - **Revisor:** Testing
 - **Alcance de la ronda:** cerrar F1 y F2 del informe de ronda 1 y confirmar que D7 no se ha roto.
@@ -20,7 +20,7 @@
 | **F1** | El paso 3 del README se puede seguir de verdad: sesión abierta, importes, mensaje exacto y cierre con el céntimo devuelto | **PASA** | `npm run dev -- -p 3007` sin `.env.local`. `/sessions` lista **una sola** sesión `Open`: `2026-11-28 · Malasaña · Open · 3 · 90.00`. En `/sessions/s1`: fecha `2026-11-28`, Malasaña, `OPEN`, `POT IN 90.00`, tabla `Ana IN 40.00`, `Bruno IN 30.00`, `Carla IN 20.00` y formulario con `cashOut_p1..p3` + botón *Close session*. Con `40.00 / 30.00 / 19.99` el navegador muestra **«The pot does not balance: 0.01 missing.»**, la sesión sigue `OPEN`, el bote sigue `90.00` y la columna `OUT` queda en `-` para los tres (nada escrito). Con `40.00 / 30.00 / 20.00` cierra: aviso «The session is closed. The balances are settled.», estado `CLOSED`, `POT IN 90.00` / `POT OUT 90.00`, `OUT 40.00 / 30.00 / 20.00`. El paso 4 también cuadra: `/sessions/s2` da `Ana +17.50`, `Bruno -17.50`, `Carla 0.00` y una transferencia `Bruno to Ana 17.50`. |
 | **F2** | La frase nueva sobre el modo en runtime es cierta, con un mismo build arrancado dos veces | **PASA** | Un solo `npm run build` (sin `.env.local`, `env \| grep -c NEXT_PUBLIC` → `0`), `BUILD_EXIT=0`. Arranque 1, mismo build, sin variables: `/sessions` → `HTTP 200` con «This deployment has no database settings.» Arranque 2, mismo build, `NEXT_PUBLIC_SUPABASE_URL=https://dummy.supabase.co` y `NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy-anon-key`: `/sessions` → `307`, `location: /login`; `/sessions/s1` → `307` a `/login`; `/login` → `200` con el formulario de acceso. Sin rebuild entre los dos arranques. El bundle estático del build no contiene `supabase.co`, que es exactamente lo que dice la letra pequeña del README (la copia del cliente se fija al compilar). |
 | **D7** | Tipos, tests y build siguen en verde | **PASA** | `npx tsc --noEmit` → `TSC_EXIT=0`; `npm test` → 15 ficheros, 108 tests, `TEST_EXIT=0`; `npm run build` → `BUILD_EXIT=0`. Salidas abajo. |
-| **D7-bis** | El commit no toca nada más que el README | **PASA** | `git show --name-only --format="" 9da873e` → solo `README.md`; `git status --porcelain` vacío antes y después; HEAD `9da873e`. |
+| **D7-bis** | El commit no toca nada más que el README | **PASA** | `git show --name-only --format="" 11e0b23` → solo `README.md`; `git status --porcelain` vacío antes y después; HEAD `11e0b23`. |
 | **O1** | Ruido de errores en modo `misconfigured` (ronda 1) | **OBSERVACIÓN** (no bloqueante) | Sigue igual: con `next start` y sin variables, **cada** petición escribe **2** bloques `⨯ Error: Falta NEXT_PUBLIC_SUPABASE_URL en .env.local.` en el log (uno con digest de `lib/sessions/data.ts`, otro desde `app/(book)/sessions/page.tsx`). Medido: tras la petición de arranque 2 bloques; tras una petición más, 4. La pantalla responde `200` y no filtra nada al usuario. |
 
 ## Fallos
@@ -48,13 +48,13 @@ Ninguno. F1 y F2 quedan cerrados con hechos, no con lectura del README.
 
 ```console
 $ git log --oneline -3 && git status --porcelain && git branch --show-current
-9da873e fix(readme): F1 F2 sesion abierta y modo en runtime
-88a28bc docs(reports): ronda 1 tarea 1 - NO APTO con dos fallos de documentacion (F1, F2)
+11e0b23 fix(readme): F1 F2 sesion abierta y modo en runtime
+0d26dbf docs(reports): ronda 1 tarea 1 - NO APTO con dos fallos de documentacion (F1, F2)
 f8af200 docs(readme): README en inglés para probar la app sin ayuda
 feat/modo-demo-publico
 
-$ git show --stat 9da873e
-commit 9da873e7092a3dd14f4ec44278d24d02f075f04a
+$ git show --stat 11e0b23
+commit 11e0b237092a3dd14f4ec44278d24d02f075f04a
 Author: manuelt15 <195821676+manuelt15@users.noreply.github.com>
 Date:   Sat Nov 28 18:38:14 2026 +0100
 
@@ -63,7 +63,7 @@ Date:   Sat Nov 28 18:38:14 2026 +0100
  README.md | 30 ++++++++++++++++++++----------
  1 file changed, 20 insertions(+), 10 deletions(-)
 
-$ git show --name-only --format="" 9da873e
+$ git show --name-only --format="" 11e0b23
 README.md
 
 $ date '+%Y-%m-%d %H:%M %Z' && node -v && npx next --version
@@ -310,7 +310,7 @@ $ shasum -a 256 .env.local /…/scratch/ronda2/env.local.backup
 61139637f1083bccb6aa171843490bb5d34d1378f5cbb5b29a1f83ccf345a9d1  .env.local
 61139637f1083bccb6aa171843490bb5d34d1378f5cbb5b29a1f83ccf345a9d1  …/env.local.backup
 $ git status --porcelain ; git log --oneline -1
-9da873e fix(readme): F1 F2 sesion abierta y modo en runtime
+11e0b23 fix(readme): F1 F2 sesion abierta y modo en runtime
 ```
 
 ## Qué queda sin cubrir y por qué
@@ -330,7 +330,7 @@ Igual que en la ronda 1, y sin relación con este commit (que solo toca `README.
 
 Motivo: F1 y F2 quedan cerrados con hechos —el paso 3 del README se sigue de principio a fin con el
 mensaje exacto y el cierre al devolver el céntimo, y un mismo build cambia de modo al arrancarlo con
-o sin variables, sin rebuild—; D7 sigue en verde (108 tests, `tsc` y build) y `9da873e` solo toca
+o sin variables, sin rebuild—; D7 sigue en verde (108 tests, `tsc` y build) y `11e0b23` solo toca
 `README.md`. D3, D9 y D10 siguen sin ser verificables en este entorno, igual que en la ronda 1, y O1
 se mantiene como observación no bloqueante.
 

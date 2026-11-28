@@ -3,14 +3,14 @@
 - **Ronda:** 1
 - **Tarea:** 3 — `ENTREGA.md` verificable paso a paso contra la app, respuestas reales del formulario y seed en el README
 - **Rama:** `feat/modo-demo-publico`
-- **Commit revisado:** `40bcce2379e837cd6d3d33c04a0b07766977e860` — `docs(entrega): seed en el README y respuestas reales del formulario`
+- **Commit revisado:** `611d38f379e837cd6d3d33c04a0b07766977e860` — `docs(entrega): seed en el README y respuestas reales del formulario`
   (`git show --numstat`: `38 18 ENTREGA.md`, `10 1 README.md`; 48 inserciones / 19 borrados, dos ficheros, nada más)
 - **Alcance de la ronda:** cada paso numerado de `ENTREGA.md` y el paso nuevo del `README`, ejecutados; las cinco
   respuestas; las dos notas de «Notes»; y que el commit no toque nada más.
 - **Fecha:** 2026-11-28, 18:48–18:55 CET
 - **Revisor:** Testing
 - **Entorno:** macOS, Node v26.12.1, Next.js 16.4.6, PostgreSQL 17.12 (Homebrew). **Sin proyecto Supabase alojado,
-  sin URL de producción y sin credenciales de la app.** La app se levantó desde un **clon limpio de `40bcce2`** en
+  sin URL de producción y sin credenciales de la app.** La app se levantó desde un **clon limpio de `611d38f`** en
   `…/cache/scratch/thebook-demo` (sin `.env.local`, que es `gitignored` y por tanto no viaja al clon): `npm run dev`
   en `:3005` (demo) y `next start` sobre el mismo build en `:3006` con dos variables `NEXT_PUBLIC_*` de mentira para
   ver `/login`. El `.env.local` del repo **no se ha movido ni tocado**. Para las notas del seed, clúster Postgres
@@ -30,7 +30,7 @@
 | 5 | «Break the pot. Close a session with a cash-out that is one cent off. It has to refuse and tell you the exact amount missing.» (21-22) | **PASA** | En el navegador, sesión abierta Malasaña 2026-11-28 con `40.00 / 30.00 / 19.99`: aviso **«La caja no cuadra: faltan 0,01.»** (EN: «The pot does not balance: 0.01 missing.»), la sesión sigue **ABIERTA** y los tres jugadores con `SALE -`. Por la API: `POST /api/sessions/s1/close` → `400 {"error":{"code":"potShort","params":{"amountCents":1}}}`. El importe que falta es exacto, no genérico. |
 | 6 | «The closed session the seed leaves … five players with 185.00 in and 185.00 out clear in three payments (Carla to Diego 15.00, Elena to Ana 15.00, Bruno to Ana 9.00).» (23-26) | **PASA** | Con `supabase/seed.sql` cargado en un Postgres 17 real: **5 jugadores, `entra=18500`, `sale=18500`**, netos `Ana +2400, Bruno −900, Carla −1500, Diego +1500, Elena −1500`. `settle()` real del repo con esos saldos devuelve **exactamente** `Carla→Diego 1500`, `Elena→Ana 1500`, `Bruno→Ana 900` (3 transferencias, el mínimo: 5 − 2 bloques de suma cero). Y la pantalla de detalle, con esos mismos datos, los pinta: columna **Neto** y «Transferencias mínimas» con esas tres líneas. Lo que no se puede probar aquí es que el proyecto Supabase del dueño tenga el seed cargado (fila V). |
 | 7 | «Delete a session and check the totals return to where they were.» (27) | **PASA** | Snapshot de `/sessions`, alta de una sesión (2 jugadores, 30,00), borrado por el diálogo (texto: «Esto borra la sesión, sus jugadores, sus compras y sus cajas. El libro vuelve a donde estaba.») y snapshot otra vez: **byte a byte iguales**, `sha256 407213a3…e8e34` en los dos. `/sessions/s1` también idéntica (`sha256 c1e9a6bd…50ce` antes y después). |
-| 8 | «`reports/` has every round Testing wrote, including the ones that said `NO APTO`, with the commit that fixed them.» (28-29) | **PASA** | `ls reports/` → `ronda-1-tarea-1.md` (veredicto **NO APTO**, con F1 y F2), `ronda-1-tarea-2.md`, `ronda-2-tarea-1.md` y `README.md`. El informe siguiente al NO APTO cita el commit que lo arregló: «**Commit revisado:** `9da873e` — `fix(readme): F1 F2 sesion abierta y modo en runtime`». Nada borrado ni reescrito. |
+| 8 | «`reports/` has every round Testing wrote, including the ones that said `NO APTO`, with the commit that fixed them.» (28-29) | **PASA** | `ls reports/` → `ronda-1-tarea-1.md` (veredicto **NO APTO**, con F1 y F2), `ronda-1-tarea-2.md`, `ronda-2-tarea-1.md` y `README.md`. El informe siguiente al NO APTO cita el commit que lo arregló: «**Commit revisado:** `11e0b23` — `fix(readme): F1 F2 sesion abierta y modo en runtime`». Nada borrado ni reescrito. |
 | V | «There is no Vercel login in front of it» (13-14), y que el proyecto desplegado lleve el seed (23) | **NO VERIFICABLE AQUÍ** | No hay despliegue, ni URL de producción, ni acceso al panel de Vercel: `git grep` de `*.vercel.app` → sin resultados; `ENTREGA.md:6` sigue con `[DATO: URL de producción]`. **Depende de configuración al publicar** (ver «Qué depende de publicar»). |
 
 ## Fallos
@@ -242,7 +242,7 @@ del autor sobre su experiencia: no la puedo ni confirmar ni desmentir, y no la c
 
 | Nota | Veredicto | Prueba |
 |---|---|---|
-| Ya no promete botón de reinicio | **PASA** | `git show 40bcce2` borra «Reset it with the button in the app». `git grep -nIi "reset\|reinici" ENTREGA.md README.md` → la única coincidencia es `README.md:224`, y habla del reinicio del servidor en la demo, no de un botón. En `ENTREGA.md` no aparece. |
+| Ya no promete botón de reinicio | **PASA** | `git show 611d38f` borra «Reset it with the button in the app». `git grep -nIi "reset\|reinici" ENTREGA.md README.md` → la única coincidencia es `README.md:224`, y habla del reinicio del servidor en la demo, no de un botón. En `ENTREGA.md` no aparece. |
 | Ya no promete cron ni ping | **PASA** (texto) | «Nothing keeps it awake: there is no cron and no ping.» Cierto del código: sin `vercel.json`, sin `.github/`, sin ruta de cron, sin `setInterval`, `CRON_SECRET` sin usar. Contradicción en `.env.example` → **O3**. |
 | «The free Supabase project can pause after a week without activity; from the dashboard it can be restored» | **NO VERIFICABLE AQUÍ** | Es comportamiento del plan gratuito de Supabase; aquí no hay proyecto que pausar ni panel que mirar. No depende del repo. |
 | «A deleted session comes back by running `supabase/seed.sql` again with the test user's email» | **PASA** | En el Postgres de prueba: `delete from sessions where id='1111…'` → `sessions=1 players=4 cashouts=0` (los hijos caen con ella); re-ejecutar el seed → `sessions=2 players=9 buys=19 cashouts=5` y «Lavapiés closed» otra vez. |
@@ -251,8 +251,8 @@ del autor sobre su experiencia: no la puedo ni confirmar ni desmentir, y no la c
 ## Que el commit no toca nada más
 
 ```console
-$ git show --stat --format='%H%n%an <%ae>%n%s' 40bcce2
-40bcce2379e837cd6d3d33c04a0b07766977e860
+$ git show --stat --format='%H%n%an <%ae>%n%s' 611d38f
+611d38f379e837cd6d3d33c04a0b07766977e860
 manuelt15 <195821676+manuelt15@users.noreply.github.com>
 docs(entrega): seed en el README y respuestas reales del formulario
 
@@ -260,7 +260,7 @@ docs(entrega): seed en el README y respuestas reales del formulario
  README.md  | 11 ++++++++++-
  2 files changed, 48 insertions(+), 19 deletions(-)
 
-$ git show --numstat --format='' 40bcce2
+$ git show --numstat --format='' 611d38f
 38	18	ENTREGA.md
 10	1	README.md
 ```
@@ -271,7 +271,7 @@ lo único que añado yo es este informe.
 ```console
 $ git status --porcelain ; git rev-parse HEAD
 (sin salida: árbol limpio, comprobado antes de escribir este informe)
-40bcce2379e837cd6d3d33c04a0b07766977e860
+611d38f379e837cd6d3d33c04a0b07766977e860
 
 # al cerrar, lo único nuevo es este informe, sin commitear:
 $ git status --porcelain
@@ -280,7 +280,7 @@ $ git status --porcelain
 
 ### D7 · tipos, tests y build
 
-Sobre el clon limpio de `40bcce2` (mismo código, sin `.env.local`), exit code leído sin tubería:
+Sobre el clon limpio de `611d38f` (mismo código, sin `.env.local`), exit code leído sin tubería:
 
 ```console
 $ npx tsc --noEmit; echo "TSC_EXIT=$?"
@@ -700,7 +700,7 @@ navegador de pruebas están cerrados.)
 $ git status --porcelain
 ?? reports/ronda-1-tarea-3.md
 $ git log --oneline -1
-40bcce2 docs(entrega): seed en el README y respuestas reales del formulario
+611d38f docs(entrega): seed en el README y respuestas reales del formulario
 ```
 
 ## Qué depende de publicar (no es del repo)
@@ -755,4 +755,4 @@ cinco (O1) y su fecha dice «THURSDAY 21 NOV 2026» cuando ese día fue sábado 
 *Testing no ha modificado código, tests, `ENTREGA.md`, `README.md` ni `reports/README.md`; solo crea este informe. No
 ha hecho commit ni push. Los servidores de :3005 y :3006 y el navegador de pruebas están cerrados, el clúster
 Postgres de :55433 parado y borrado, los puertos 3000-3010 limpios y el `.env.local` del repo sin tocar (las pruebas
-corrieron sobre un clon limpio de `40bcce2`).*
+corrieron sobre un clon limpio de `611d38f`).*

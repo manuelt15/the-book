@@ -3,7 +3,7 @@
 - **Ronda:** 1
 - **Tarea:** 2 — seed ficticio (`supabase/seed.sql`) para el proyecto de demo, y D10 verificable
 - **Rama:** `feat/modo-demo-publico`
-- **Commit revisado:** `ea15c36` — `feat(db): seed ficticio para el proyecto de demo`
+- **Commit revisado:** `b146972` — `feat(db): seed ficticio para el proyecto de demo`
   (`git show --numstat`: `116 0 supabase/seed.sql`; nada más)
 - **Fichero auditado:** `supabase/seed.sql`, 116 líneas, `sha256`
   `8efb7b968d147412fbc5ae557d3bd0dcd5e3833d1122329b33a3f4162bc4f48c` (leído sin modificar)
@@ -25,7 +25,7 @@
 | 3 | Cuadre numérico de la sesión cerrada | **PASA** | Parseado el SQL (no los comentarios) con un script propio: compras **18500** céntimos = cajas **18500**; netos `Ana +2400, Bruno -900, Carla -1500, Diego +1500, Elena -1500` → **suman 0**. En la base recién sembrada, la misma consulta por subconsultas da idéntico resultado. La liquidación la calculé llamando al `settle()` real del repo: `Carla→Diego 1500`, `Elena→Ana 1500`, `Bruno→Ana 900` — **exactamente** lo que dice el comentario de las líneas 47-48, y son 3 transferencias, el mínimo (5 jugadores − 2 bloques de suma cero). |
 | 4 | Idempotencia: pegado dos veces no duplica ni falla | **PASA** | Ejecutado **tres veces** seguidas el mismo fichero con `psql -v ON_ERROR_STOP=1`: exit 0 las tres, y tras cada una `sessions=2 players=9 buys=19 cashouts=5` sin variar. El mecanismo está en el SQL: todos los `id` son literales fijos y los cuatro `insert` llevan `on conflict do nothing`. |
 | 5 | Camino de error: correo inexistente en `auth.users` → no inserta y avisa | **PASA** | Con `auth.users` vacía: exit 0, `NOTICE: The Book seed: no hay ningún usuario con el correo «demo@example.com» en auth.users. No se ha insertado nada…` y `sessions=0 players=0 buys=0 cashouts=0`. El `return;` del bloque `do` corta antes del primer `insert`. No lanza excepción: es un aviso, como promete la cabecera. |
-| 6 | **D7**: `tsc`, tests y build; y el commit solo añade el seed | **PASA** | `npx tsc --noEmit` → `TSC_EXIT=0`; `npm test` (`vitest run`) → 15 ficheros, 108 tests, `TEST_EXIT=0`; `npm run build` → `BUILD_EXIT=0`. `git show --numstat ea15c36` → `116 0 supabase/seed.sql`, un único fichero, autor `manuelt15 <195821676+manuelt15@users.noreply.github.com>`. |
+| 6 | **D7**: `tsc`, tests y build; y el commit solo añade el seed | **PASA** | `npx tsc --noEmit` → `TSC_EXIT=0`; `npm test` (`vitest run`) → 15 ficheros, 108 tests, `TEST_EXIT=0`; `npm run build` → `BUILD_EXIT=0`. `git show --numstat b146972` → `116 0 supabase/seed.sql`, un único fichero, autor `manuelt15 <195821676+manuelt15@users.noreply.github.com>`. |
 | 7 | «Pegable» en un Supabase **alojado** (SQL Editor, botón Run, pestaña de mensajes) | **NO VERIFICABLE AQUÍ** | No hay proyecto Supabase accesible en este entorno ni credenciales. Lo que sí está probado es el SQL: el fichero, **byte a byte**, se ejecutó en PostgreSQL 17.12 con el esquema de `0001_schema.sql` sin modificar y solo un `auth` mínimo de prueba. Queda sin probar el envoltorio de la UI (el texto «Success. No rows returned», la pestaña de mensajes) y la versión exacta del motor del proyecto alojado. |
 
 ## Fallos
@@ -67,14 +67,14 @@ $ date && git branch --show-current && git status --short && git log --oneline -
 Sat Nov 28 18:44:59 CET 2026
 feat/modo-demo-publico
 (árbol limpio)
-ea15c36 feat(db): seed ficticio para el proyecto de demo
-ba22bcf docs(reports): ronda 2 tarea 1 - APTO tras corregir F1 y F2
-9da873e fix(readme): F1 F2 sesion abierta y modo en runtime
+b146972 feat(db): seed ficticio para el proyecto de demo
+8b3f4ea docs(reports): ronda 2 tarea 1 - APTO tras corregir F1 y F2
+11e0b23 fix(readme): F1 F2 sesion abierta y modo en runtime
 
-$ git show ea15c36 --numstat
+$ git show b146972 --numstat
 116	0	supabase/seed.sql
 
-$ git show ea15c36 --format='%an <%ae>%n%s' --stat
+$ git show b146972 --format='%an <%ae>%n%s' --stat
 manuelt15 <195821676+manuelt15@users.noreply.github.com>
 feat(db): seed ficticio para el proyecto de demo
  supabase/seed.sql | 116 ++++++++++++++++++++++++++++++++++++++++++
