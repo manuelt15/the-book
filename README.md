@@ -31,8 +31,9 @@ npm run dev
 Open <http://localhost:3000/sessions>. There is no login, no `.env` file and nothing to configure: a
 thin banner under the header says you are in demo mode, and the sessions you see are fictional.
 
-If you land on a login page, you have a `.env.local` with Supabase credentials in it. Remove it, or
-start from a clean clone.
+If you land on a login page, Supabase credentials are set in the environment the server runs with: a
+`.env.local` in the project, or `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+exported in the shell. Remove the file and unset the variables, or start from a clean clone.
 
 Node.js 20.9 or newer is required (that is Next.js 16's minimum).
 
@@ -53,8 +54,15 @@ someone who might take them for real. A blank value counts as missing.
 
 Two consequences worth knowing:
 
-- `NEXT_PUBLIC_*` variables are baked in at build time, so a build made without them stays in demo or
-  misconfigured mode after you set them. Rebuild after changing the environment.
+- The server decides the mode, and it reads the environment when it starts, not when it was built: the
+  same build answers with the Supabase login when you start it with the two variables, and with the
+  configuration screen (or the demo, outside production) when you start it without them. Restarting
+  with a different environment is enough; no rebuild. What a build does fix is the copy of
+  `NEXT_PUBLIC_*` that Next.js inlines into the browser bundle, which is the copy
+  `lib/supabase/client.ts` reads: build with one environment and run with another, and the browser
+  would hold the values of the build while the server used the ones it was started with. Build and run
+  with the same environment for that reason. No mode decision happens in the browser today, so the
+  mode always follows the environment the server starts with.
 - In demo mode every write lands in the memory of a single process. That is why the demo book lives on
   `globalThis`: pages and API routes are different bundles, and a module-level variable would make a
   session created through the API invisible to the list.
@@ -83,12 +91,14 @@ invented.
 1. **Create a session.** *New session*: a date, a place, one row per player and a buy-in each. The
    server validates the date, the names and the amounts; the form only mirrors those messages.
 2. **Add a rebuy.** On an open session, *Add a rebuy* for a player. The pot grows by that amount.
-3. **Break the invariant.** Close the Lavapiés session with Bruno's cash-out one cent short (12.49
-   instead of 12.50). It refuses with the exact difference: *The pot does not balance: 0.01 missing.*
-   Nothing is written and the session stays open. Put the cent back and it closes.
-4. **Read the settlement.** The closed session shows each player's net and a *Settle up* table:
-   Ana +17.50, Bruno -17.50, so one transfer, Bruno to Ana, 17.50. With more players it stays at the
-   minimum number of transfers, not one transfer per pair.
+3. **Break the invariant.** Open the session that is still open, Malasaña 2026-11-28: 90.00 in the pot,
+   with Ana at 40.00, Bruno at 30.00 and Carla at 20.00. Close it with Carla's cash-out one cent short,
+   19.99 instead of 20.00, and the other two at 40.00 and 30.00. It refuses with the exact difference:
+   *The pot does not balance: 0.01 missing.* Nothing is written and the session stays open. Put the
+   cent back and it closes.
+4. **Read the settlement.** Lavapiés, the 2026-11-21 session that came closed, shows each player's net
+   and a *Settle up* table: Ana +17.50, Bruno -17.50, so one transfer, Bruno to Ana, 17.50. With more
+   players it stays at the minimum number of transfers, not one transfer per pair.
 5. **Delete a session.** The dialog deletes the session and its players, buys and cash-outs in one go;
    the list goes back to where it was.
 6. **Switch the language.** EN / ES in the header changes every string, including the error messages
