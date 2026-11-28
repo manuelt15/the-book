@@ -3,10 +3,13 @@
 A session ledger for home poker games. Buy-ins in, cash-outs out, settled to the cent.
 
 ```
-App       [DATO: URL de producción]
-Repo      [DATO: URL del repositorio]
-Test user [DATO: correo] / [DATO: contraseña]
+App       https://the-book-rouge-seven.vercel.app
+Repo      https://github.com/manuelt15/the-book
+Test user prueba@gmail.com / password sent in the submission form
 ```
+
+The password is deliberately not written down here: this repository is public. It is the one you will
+find in the delivery form.
 
 ## Ten minutes, starting without an account
 
@@ -62,6 +65,25 @@ that never ends.
 **5. Algo más que quieras contarnos**
 
 > En mi GitHub (github.com/manuelt15) y en mi portafolio (manueltorres.pro) hay más trabajo del que cabe en una prueba: aplicaciones en producción, herramientas internas y algún experimento. Están abiertos a quien quiera mirarlos. Me interesa seguir con vosotros y aportar en lo que haga falta, y esta prueba es una muestra de cómo trabajo, no un ejercicio suelto.
+
+## What was checked in production, and how
+
+Run without cookies or session, the way a reviewer sees it (2026-11-28):
+
+```
+GET /            200
+GET /sessions    307 -> /login
+GET /login       200   "SIGN IN · The ledger is private"
+Vercel authentication hints: none
+```
+
+`/sessions` answering `307` instead of the "no database settings" screen is what proves the
+environment variables reached the deployment. The database side was checked from the outside with the
+public key: the four tables answer `42501 permission denied`, which means they exist and the anonymous
+key cannot read them.
+
+Still not covered by an automated check: the second-user isolation test (only one account exists) and
+the sign-in itself, which needs the password.
 
 ## Notes
 

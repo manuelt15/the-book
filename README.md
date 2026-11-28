@@ -1,5 +1,8 @@
 # The Book
 
+**Live: https://the-book-rouge-seven.vercel.app** · sign in with the test account from the delivery
+form, or run it locally in demo mode with no configuration (see below).
+
 A session ledger for home poker games. Buy-ins and rebuys go into a session, cash-outs come out of
 it, and the session only closes when both totals match to the cent. When it does close, the app tells
 every player who pays whom, in as few transfers as possible.
